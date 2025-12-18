@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - BlastRadius</title>
+  <style>
+<%= css %>
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-section" id="summary-section">
+        <h2>📊 Summary</h2>
+        <div class="stat-item">
+          <span class="stat-label">Total Models:</span>
+          <span class="stat-value"><%= total_models %></span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Total Associations:</span>
+          <span class="stat-value"><%= total_associations %></span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3 style="font-size: 1rem; margin-bottom: 12px;">Dependent Types</h3>
+        <% dependent_counts.each do |type, count| %>
+        <div class="stat-item">
+          <span class="dependent-badge badge-<%= type.to_s.gsub('_', '-') %>"><%= type %></span>
+          <span class="stat-value"><%= count %></span>
+        </div>
+        <% end %>
+      </div>
+
+      <div class="sidebar-section" id="selected-info">
+        <h2>ℹ️ Info</h2>
+        <p style="color: var(--text-secondary); font-size: 0.875rem;">
+          Click on a model to see its cascade deletion impact.
+        </p>
+      </div>
+
+      <div class="sidebar-section">
+        <h3 style="font-size: 1rem; margin-bottom: 12px;">Affected Models</h3>
+        <ul class="impact-list" id="impact-list">
+          <!-- Populated by JavaScript -->
+        </ul>
+      </div>
+    </div>
+
+    <!-- Main Graph Area -->
+    <div class="graph-container">
+      <div class="graph-header">
+        <div class="graph-title"><%= root_model || 'All Models' %></div>
+        <div class="graph-controls">
+          <div class="btn-group">
+            <button class="btn layout-btn active" data-layout="force" title="Force Layout">⚡ Force</button>
+            <button class="btn layout-btn" data-layout="tree" title="Tree Layout">🌳 Tree</button>
+          </div>
+          <button class="btn" id="reset-btn" title="Reset Selection (Esc)">↺ Reset</button>
+          <button class="btn" id="fit-btn" title="Fit to Screen (F)">⛶ Fit</button>
+          <div class="dropdown">
+            <button class="btn btn-primary" id="export-btn">⬇ Export</button>
+            <div class="dropdown-menu" id="export-menu">
+              <button class="dropdown-item" id="export-svg">Export as SVG</button>
+              <button class="dropdown-item" id="export-png">Export as PNG</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <svg id="graph-svg">
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+            <polygon points="0 0, 10 3, 0 6" fill="var(--edge-normal)" />
+          </marker>
+        </defs>
+      </svg>
+
+      <div class="legend">
+        <div style="font-weight: 600; margin-bottom: 8px;">Legend</div>
+        <div class="legend-item">
+          <div class="legend-color destroy"></div>
+          <span>destroy</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color delete-all" style="opacity: 0.6;"></div>
+          <span>delete_all</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color destroy-async"></div>
+          <span>destroy_async</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color nullify"></div>
+          <span>nullify</span>
+        </div>
+      </div>
+
+      <div class="tooltip" id="tooltip"></div>
+    </div>
+  </div>
+
+  <script>
+// Graph data
+const graphData = <%= graph_data.to_json %>;
+
+<%= javascript %>
+  </script>
+</body>
+</html>

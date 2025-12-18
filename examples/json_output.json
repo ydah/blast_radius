@@ -1,0 +1,241 @@
+{
+  "model": "User",
+  "children": [
+    {
+      "model": "Profile",
+      "association": "profile",
+      "type": "has_one",
+      "dependent": "destroy"
+    },
+    {
+      "model": "Session",
+      "association": "sessions",
+      "type": "has_many",
+      "dependent": "delete_all"
+    },
+    {
+      "model": "LoginHistory",
+      "association": "login_histories",
+      "type": "has_many",
+      "dependent": "delete_all"
+    },
+    {
+      "model": "Blog",
+      "association": "blogs",
+      "type": "has_many",
+      "dependent": "destroy",
+      "children": [
+        {
+          "model": "Article",
+          "association": "articles",
+          "type": "has_many",
+          "dependent": "destroy",
+          "children": [
+            {
+              "model": "ArticleComment",
+              "association": "article_comments",
+              "type": "has_many",
+              "dependent": "destroy",
+              "children": [
+                {
+                  "model": "ArticleReaction",
+                  "association": "article_reactions",
+                  "type": "has_many",
+                  "dependent": "destroy"
+                }
+              ]
+            },
+            {
+              "model": "ArticleTag",
+              "association": "article_tags",
+              "type": "has_many",
+              "dependent": "delete_all"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Store",
+      "association": "stores",
+      "type": "has_many",
+      "dependent": "destroy",
+      "children": [
+        {
+          "model": "Product",
+          "association": "products",
+          "type": "has_many",
+          "dependent": "destroy",
+          "children": [
+            {
+              "model": "ProductImage",
+              "association": "product_images",
+              "type": "has_many",
+              "dependent": "delete_all"
+            },
+            {
+              "model": "ProductReview",
+              "association": "product_reviews",
+              "type": "has_many",
+              "dependent": "destroy",
+              "children": [
+                {
+                  "model": "ReviewReply",
+                  "association": "review_replies",
+                  "type": "has_many",
+                  "dependent": "destroy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Order",
+          "association": "orders",
+          "type": "has_many",
+          "dependent": "destroy",
+          "children": [
+            {
+              "model": "OrderItem",
+              "association": "order_items",
+              "type": "has_many",
+              "dependent": "destroy"
+            },
+            {
+              "model": "Payment",
+              "association": "payments",
+              "type": "has_many",
+              "dependent": "destroy",
+              "children": [
+                {
+                  "model": "PaymentRefund",
+                  "association": "payment_refunds",
+                  "type": "has_many",
+                  "dependent": "destroy"
+                }
+              ]
+            },
+            {
+              "model": "Shipment",
+              "association": "shipments",
+              "type": "has_many",
+              "dependent": "destroy",
+              "children": [
+                {
+                  "model": "ShipmentEvent",
+                  "association": "shipment_events",
+                  "type": "has_many",
+                  "dependent": "delete_all"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Order",
+      "association": "orders",
+      "type": "has_many",
+      "dependent": "destroy",
+      "children": [
+        {
+          "model": "OrderItem",
+          "association": "order_items",
+          "type": "has_many",
+          "dependent": "destroy"
+        },
+        {
+          "model": "Payment",
+          "association": "payments",
+          "type": "has_many",
+          "dependent": "destroy",
+          "children": [
+            {
+              "model": "PaymentRefund",
+              "association": "payment_refunds",
+              "type": "has_many",
+              "dependent": "destroy"
+            }
+          ]
+        },
+        {
+          "model": "Shipment",
+          "association": "shipments",
+          "type": "has_many",
+          "dependent": "destroy",
+          "children": [
+            {
+              "model": "ShipmentEvent",
+              "association": "shipment_events",
+              "type": "has_many",
+              "dependent": "delete_all"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Album",
+      "association": "albums",
+      "type": "has_many",
+      "dependent": "destroy",
+      "children": [
+        {
+          "model": "Photo",
+          "association": "photos",
+          "type": "has_many",
+          "dependent": "destroy",
+          "children": [
+            {
+              "model": "PhotoComment",
+              "association": "photo_comments",
+              "type": "has_many",
+              "dependent": "destroy"
+            },
+            {
+              "model": "PhotoLike",
+              "association": "photo_likes",
+              "type": "has_many",
+              "dependent": "delete_all"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Video",
+      "association": "videos",
+      "type": "has_many",
+      "dependent": "destroy",
+      "children": [
+        {
+          "model": "VideoComment",
+          "association": "video_comments",
+          "type": "has_many",
+          "dependent": "destroy"
+        }
+      ]
+    },
+    {
+      "model": "Notification",
+      "association": "notifications",
+      "type": "has_many",
+      "dependent": "destroy_async"
+    },
+    {
+      "model": "EmailSubscription",
+      "association": "email_subscriptions",
+      "type": "has_many",
+      "dependent": "destroy",
+      "children": [
+        {
+          "model": "EmailLog",
+          "association": "email_logs",
+          "type": "has_many",
+          "dependent": "delete_all"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "words": [
+    "Graphviz",
+    "HABTM",
+    "Tpng",
+    "Tsvg",
+    "Tpdf",
+    "ActiveRecord",
+    "ActiveStorage",
+    "BlastRadius",
+    "gemspec",
+    "railtie",
+    "mermaid"
+  ],
+  "ignorePaths": [
+    "node_modules",
+    ".git",
+    "vendor",
+    "tmp",
+    "coverage",
+    "*.lock"
+  ]
+}
