@@ -1,4 +1,25 @@
+<div align="center">
+
 # BlastRadius
+
+<p align="center">
+  <a href="https://rubygems.org/gems/blast_radius"><img src="https://img.shields.io/gem/v/blast_radius?style=flat-square&amp;label=gem&amp;color=319e8c&amp;logo=rubygems&amp;logoColor=white" alt="RubyGems version"></a>
+  <a href="https://rubygems.org/gems/blast_radius"><img src="https://img.shields.io/gem/dt/blast_radius?style=flat-square&amp;label=downloads&amp;color=4d69af" alt="Total RubyGems downloads"></a>
+  <a href="blast_radius.gemspec"><img src="https://img.shields.io/badge/Ruby-3.0%2B-cc342d?style=flat-square&amp;logo=ruby&amp;logoColor=white" alt="Ruby &gt;= 3.0.0"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-356aa0?style=flat-square" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-history-626b80?style=flat-square" alt="Changelog"></a>
+  <a href="https://github.com/ydah/blast_radius/issues"><img src="https://img.shields.io/github/issues/ydah/blast_radius?style=flat-square&amp;label=issues" alt="Open issues"></a>
+  <a href="https://github.com/ydah/blast_radius/commits/main"><img src="https://img.shields.io/github/last-commit/ydah/blast_radius/main?style=flat-square&amp;label=last+commit" alt="Last commit"></a>
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> · <a href="#installation">Installation</a> · <a href="#usage">Usage</a> · <a href="#development">Development</a> · <a href="#requirements">Requirements</a>
+</p>
+
+</div>
 
 A Ruby gem for visualizing the cascade deletion impact in Rails applications. BlastRadius helps you understand which records will be deleted when you delete a record, based on ActiveRecord associations with `dependent` options.
 
