@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | blast_radius</title>
+  <meta name="description" content="Follow Active Record associations to see which records a delete would remove.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">blast_radius</a>
+    <a href="https://github.com/ydah/blast_radius">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#usage">Usage</a>
+<a class="sub" href="#usage-1">Basic Usage</a>
+<a class="sub" href="#usage-2">Rails Integration</a>
+<a class="sub" href="#usage-3">Impact Calculation</a>
+<a class="sub" href="#usage-4">Configuration</a>
+<a href="#output-format-examples">Output Format Examples</a>
+<a class="sub" href="#output-format-examples-1">Text Format (ASCII Tree)</a>
+<a class="sub" href="#output-format-examples-2">Mermaid Format</a>
+<a class="sub" href="#output-format-examples-3">JSON Format</a>
+<a class="sub" href="#output-format-examples-4">DOT Format (Graphviz)</a>
+<a class="sub" href="#output-format-examples-5">HTML Format (Interactive ER Diagram)</a>
+<a href="#requirements">Requirements</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/blast_radius#readme">blast_radius README on main</a>. Check the <a href="https://rubygems.org/gems/blast_radius">published version</a> for release availability.</p>
+<h2 id="usage">Usage</h2>
+<h3 id="usage-1">Basic Usage</h3>
+<pre><code class="language-ruby"># Analyze a model
+tree = BlastRadius.analyze(User)
+
+# Format as text
+formatter = BlastRadius::Formatters::TextFormatter.new
+puts formatter.format(tree)
+</code></pre>
+<h3 id="usage-2">Rails Integration</h3>
+<h4>ActiveRecord DSL</h4>
+<pre><code class="language-ruby"># Class method - analyze model dependencies
+User.blast_radius                      # Default format (text)
+User.blast_radius(format: :mermaid)    # Mermaid format
+User.blast_radius(format: :json)       # JSON format
+User.blast_radius(format: :dot)        # DOT (Graphviz) format
+User.blast_radius(format: :html)       # HTML format
+
+# Instance methods - analyze specific record impact
+user = User.find(1)
+user.blast_radius_impact               # Returns hash of model =&gt; count
+user.blast_radius_dry_run              # Returns detailed impact with sample IDs
+</code></pre>
+<h4>Rake Tasks</h4>
+<pre><code class="language-bash"># Visualize all models
+rails blast_radius:visualize
+
+# Visualize specific model
+rails blast_radius:visualize[User]
+
+# Visualize with different format
+rails blast_radius:visualize[User,mermaid]
+FORMAT=json rails blast_radius:visualize[User]
+
+# Calculate impact of deleting a specific record
+rails blast_radius:impact[User,123]
+
+# Generate HTML file
+rails blast_radius:html[User,output.html]
+</code></pre>
+<h3 id="usage-3">Impact Calculation</h3>
+<p>Calculate the actual number of records that would be deleted:</p>
+<pre><code class="language-ruby">user = User.find(1)
+
+# Simple count
+impact = user.blast_radius_impact
+# =&gt; {&quot;Post&quot; =&gt; 5, &quot;Comment&quot; =&gt; 20, &quot;Like&quot; =&gt; 100}
+
+# Detailed information with sample IDs
+detailed = user.blast_radius_dry_run
+# =&gt; {
+#   &quot;Post&quot; =&gt; {
+#     count: 5,
+#     dependent_type: :destroy,
+#     sample_ids: [1, 2, 3, 4, 5]
+#   },
+#   &quot;Comment&quot; =&gt; {...}
+# }
+</code></pre>
+<h3 id="usage-4">Configuration</h3>
+<pre><code class="language-ruby"># config/initializers/blast_radius.rb
+BlastRadius.configure do |config|
+  config.max_depth = 10
+  config.default_format = :text
+  config.include_nullify = false
+  config.include_restrict = false
+  config.exclude_models = [/^HABTM_/, /^ActiveStorage::/]
+  config.colorize = true
+end
+</code></pre>
+<h2 id="output-format-examples">Output Format Examples</h2>
+<p>BlastRadius supports multiple output formats for different use cases. See the <a href="https://github.com/ydah/blast_radius/blob/main/examples/"><code>examples/</code></a> directory for complete examples.</p>
+<h3 id="output-format-examples-1">Text Format (ASCII Tree)</h3>
+<p>Terminal-friendly output with box-drawing characters:</p>
+<pre><code>User
+├── [destroy] posts (Post)
+│   ├── [destroy] comments (Comment)
+│   │   └── [destroy] reactions (Reaction)
+│   └── [delete_all] likes (Like)
+├── [destroy] profile (Profile)
+└── [destroy_async] notifications (Notification)
+</code></pre>
+<h3 id="output-format-examples-2">Mermaid Format</h3>
+<p>For documentation in Markdown (GitHub, GitLab):</p>
+<pre><code class="language-mermaid">graph TD
+    User --&gt;|posts|destroy| node1[Post]
+    node1 --&gt;|comments|destroy| node2[Comment]
+    node2 --&gt;|reactions|destroy| node3[Reaction]
+    node1 --&gt;|likes|delete_all| node4[Like]
+    User --&gt;|profile|destroy| node5[Profile]
+    User --&gt;|notifications|destroy_async| node6[Notification]
+</code></pre>
+<h3 id="output-format-examples-3">JSON Format</h3>
+<p>For programmatic processing:</p>
+<pre><code class="language-json">{
+  &quot;model&quot;: &quot;User&quot;,
+  &quot;children&quot;: [
+    {
+      &quot;model&quot;: &quot;Post&quot;,
+      &quot;association&quot;: &quot;posts&quot;,
+      &quot;type&quot;: &quot;has_many&quot;,
+      &quot;dependent&quot;: &quot;destroy&quot;,
+      &quot;children&quot;: [
+        {
+          &quot;model&quot;: &quot;Comment&quot;,
+          &quot;association&quot;: &quot;comments&quot;,
+          &quot;type&quot;: &quot;has_many&quot;,
+          &quot;dependent&quot;: &quot;destroy&quot;
+        }
+      ]
+    }
+  ]
+}
+</code></pre>
+<h3 id="output-format-examples-4">DOT Format (Graphviz)</h3>
+<p>Generate PNG/SVG/PDF diagrams:</p>
+<pre><code class="language-bash">User.blast_radius(format: :dot) # =&gt; DOT format output
+# Save and convert:
+# dot -Tpng output.dot -o diagram.png
+</code></pre>
+<h3 id="output-format-examples-5">HTML Format (Interactive ER Diagram)</h3>
+<p>The HTML formatter generates a professional, interactive Entity-Relationship diagram with cascade deletion heatmap:</p>
+<pre><code class="language-ruby"># Generate interactive HTML
+html = User.blast_radius(format: :html)
+File.write('blast_radius.html', html)
+
+# Open in browser to see:
+# - Full ER diagram of all models
+# - Click any model to see cascade deletion impact
+# - Color-coded heatmap (red → orange → yellow by depth)
+# - Multiple layout algorithms (Force, Tree)
+# - Zoom, pan, and export capabilities
+</code></pre>
+<p>Core Features:</p>
+<ul>
+<li>Heatmap Visualization: Click on any table to see which other tables will be affected when deleting records</li>
+<li>Depth-Based Coloring:
+<ul>
+<li>🔴 Red: Directly deleted (depth 1)</li>
+<li>🟠 Orange: Indirectly deleted (depth 2)</li>
+<li>🟡 Yellow: Further cascades (depth 3+)</li>
+<li>⬜ Gray: Unaffected tables</li>
+</ul>
+</li>
+</ul>
+<p>Layout Algorithms:</p>
+<ul>
+<li>⚡ Force: Physics-based automatic layout (default)</li>
+<li>🌳 Tree: Hierarchical top-down view from selected model</li>
+</ul>
+<p>Interaction:</p>
+<ul>
+<li>Mouse Wheel: Zoom in/out</li>
+<li>Drag Background: Pan across the graph</li>
+<li>Click Node: Select and see cascade impact</li>
+<li>Hover: Tooltips with model and association details</li>
+<li>Fit to Screen: Auto-zoom to show all nodes</li>
+</ul>
+<p>Export:</p>
+<ul>
+<li>SVG: Vector format for editing</li>
+<li>PNG: Raster format for presentations</li>
+</ul>
+<p>Keyboard Shortcuts:</p>
+<ul>
+<li><code>Escape</code>: Reset selection</li>
+<li><code>F</code>: Fit to screen</li>
+<li><code>+/-</code>: Zoom in/out</li>
+</ul>
+<p>Technical:</p>
+<ul>
+<li>No External Dependencies: Completely self-contained HTML file</li>
+<li>Dark Mode: Automatically adapts to OS preference</li>
+<li>Responsive Design: Works on desktop and mobile</li>
+<li>Console Access: <code>window.blastRadiusGraph</code> for programmatic control</li>
+</ul>
+<p>See the <a href="https://github.com/ydah/blast_radius/blob/main/examples/"><code>examples/</code></a> directory for complete output samples.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Ruby &gt;= 3.0.0</li>
+<li>Rails &gt;= 6.1 (ActiveRecord)</li>
+</ul>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/blast_radius">RubyGems</a>
+  <a href="https://github.com/ydah/blast_radius#readme">README</a>
+  <a href="https://github.com/ydah/blast_radius/issues">Issues</a>
+</footer>
+</body>
+</html>
